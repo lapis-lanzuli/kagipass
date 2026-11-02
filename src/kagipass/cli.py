@@ -216,7 +216,7 @@ def main() -> None:
     if args.length <= (len(TAG) if not args.no_version_tag else 0):
         parser.error("length is too small, at least 15 is recommended")
 
-    if len(args) > 72:
+    if args.length > 72:
         print(
             f"{YELLOW}[warn] password length exceeds 72 characters. "
             f"some password-hashing systems, such as bcrypt, only process the "
@@ -251,7 +251,13 @@ def main() -> None:
         .encode("utf-8")
     )
 
-    if all(c in string.hexdigits for c in master) and len(master) == 64:
+    try:
+        bytes.fromhex(master.decode("ascii"))
+        is_hex = len(master) == 64
+    except (ValueError, UnicodeDecodeError):
+        is_hex = False
+
+    if is_hex:
         print(
             f"{YELLOW}[warn] master password looks like a pepper hex. make sure that you pasted the correct information.{RESET}\nyou can ignore this message if this is intentional."
         )
